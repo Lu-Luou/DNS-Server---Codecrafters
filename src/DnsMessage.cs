@@ -114,31 +114,17 @@ namespace codecrafters_dns_server.src
             // Response message: header + question section
             byte[] response = new byte[HeaderSize + questionSection.Length];
 
-            // Set the ID (copy from original query)
-            if (BitConverter.IsLittleEndian)
-            {
-                response[0] = (byte)(id & 0xFF);
-                response[1] = (byte)(id >> 8);
-            }
-            else
-            {
-                BitConverter.GetBytes(id).CopyTo(response, 0);
-            }
+            // Set the ID (copy from original query) - DNS uses network byte order (big-endian)
+            response[0] = (byte)(id >> 8);
+            response[1] = (byte)(id & 0xFF);
 
             // Set the flags - this is a RESPONSE (QR=1)
             response[2] = (byte)(0x80 | (opCode << 3) | (aa ? 0x04 : 0) | (tc ? 0x02 : 0) | (rd ? 0x01 : 0));
             response[3] = (byte)((ra ? 0x80 : 0) | (z << 4) | rCode);
 
-            // Set question count (copy from original query)
-            if (BitConverter.IsLittleEndian)
-            {
-                response[4] = (byte)(qdCount & 0xFF);
-                response[5] = (byte)(qdCount >> 8);
-            }
-            else
-            {
-                BitConverter.GetBytes(qdCount).CopyTo(response, 4);
-            }
+            // Set question count (copy from original query) - network byte order
+            response[4] = (byte)(qdCount >> 8);
+            response[5] = (byte)(qdCount & 0xFF);
 
             // Set answer count to 0 (no answers provided)
             response[6] = 0x00;
